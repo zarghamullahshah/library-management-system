@@ -1,0 +1,245 @@
+/* Sahiwal Public Library — core logic tests.
+   Run: node --test test/logic.test.js */
+
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const S = require('../js/store.js');
+
+const AS_OF = '2026-12-01'; /* the day the seed data describes */
+
+function fresh() { return S.seedState(); }
+
+/* ---------- Dates ---------- */
+
+test('due date is 14 days after the issue date', () => {
+  assert.equal(S.dueDateFor('2026-11-24'), '2026-12-08');
+  assert.equal(S.dueDateFor('2026-11-10'), '2026-11-24');
+  assert.equal(S.dueDateFor('2026-12-20'), '2027-01-03'); /* crosses the year */
+});
+
+test('daysBetween counts whole days in both directions', () => {
+  assert.equal(S.daysBetween('2026-11-24', '2026-12-01'), 7);
+  assert.equal(S.daysBetween('2026-12-01', '2026-11-24'), -7);
+  assert.equal(S.daysBetween('2026-11-24', '2026-11-24'), 0);
+});
+
+test('addDays handles month boundaries', () => {
+  assert.equal(S.addDays('2026-11-28', 3), '2026-12-01');
+  assert.equal(S.addDays('2026-02-27', 2), '2026-03-01');
+});
+
+/* ---------- Seed data ---------- */
+
+test('seed catalogue: 24 titles, 61 copies, 6 shelves of 4', () => {
+  const state = fresh();
+  assert.equal(state.books.length, 24);
+  assert.equal(S.totalCopies(state.books), 61);
+  for (const c of S.CATEGORIES) {
+    assert.equal(S.booksInCategory(state.books, c.id).length, 4, c.id);
+  }
+});
+
+test('seed members: 12 members with LIB-#### ids', () => {
+  const state = fresh();
+  assert.equal(state.members.length, 12);
+  assert.equal(state.members[0].id, 'LIB-1001');
+  assert.equal(state.members[11].id, 'LIB-1012');
+  assert.ok(state.members.every((m) => /^LIB-\d{4}$/.test(m.id)));
+});
+
+test('seed loans: 8 out, 3 overdue on 1 Dec 2026', () => {
+  const state = fresh();
+  assert.equal(S.activeLoans(state.loans).length, 8);
+  const overdue = S.activeLoans(state.loans).filter((l) => S.isOverdue(l, AS_OF));
+  assert.equal(overdue.length, 3);
+  assert.deepEqual(overdue.map((l) => l.id).sort(), ['L-04', 'L-05', 'L-07']);
+});
+
+/* ---------- Fines ---------- */
+
+test('fine is Rs 20 per day past the due date', () => {
+  const state = fresh();
+  const l04 = state.loans.find((l) => l.id === 'L-04'); /* due 28 Nov */
+  const l05 = state.loans.find((l) => l.id === 'L-05'); /* due 24 Nov */
+  const l07 = state.loans.find((l) => l.id === 'L-07'); /* due 26 Nov */
+  assert.equal(S.daysOverdue(l04, AS_OF), 3);
+  assert.equal(S.fineForLoan(l04, AS_OF), 60);
+  assert.equal(S.daysOverdue(l05, AS_OF), 7);
+  assert.equal(S.fineForLoan(l05, AS_OF), 140);
+  assert.equal(S.daysOverdue(l07, AS_OF), 5);
+  assert.equal(S.fineForLoan(l07, AS_OF), 100);
+});
+
+test('no fine on or before the due date', () => {
+  const state = fresh();
+  const l01 = state.loans.find((l) => l.id === 'L-01'); /* due 8 Dec */
+  assert.equal(S.isOverdue(l01, AS_OF), false);
+  assert.equal(S.fineForLoan(l01, AS_OF), 0);
+  assert.equal(S.fineForLoan(l01, '2026-12-08'), 0); /* due day itself */
+  assert.equal(S.fineForLoan(l01, '2026-12-09'), 20); /* one day late */
+});
+
+test('returned loans keep the fine they had at return', () => {
+  const state = fresh();
+  const l09 = state.loans.find((l) => l.id === 'L-09'); /* 2 days late */
+  const l10 = state.loans.find((l) => l.id === 'L-10'); /* on time */
+  assert.equal(S.daysOverdue(l09, AS_OF), 2);
+  assert.equal(l09.finePaid, 40);
+  assert.equal(S.daysOverdue(l10, AS_OF), 0);
+  assert.equal(l10.finePaid, 0);
+});
+
+/* ---------- Availability ---------- */
+
+test('available copies fall as books go out', () => {
+  const state = fresh();
+  assert.equal(S.availableCopies(state, 'b01'), 2); /* 3 copies, 1 out */
+  assert.equal(S.availableCopies(state, 'b05'), 1); /* 2 copies, 1 out */
+  assert.equal(S.availableCopies(state, 'b02'), 2); /* none out */
+  assert.equal(S.availableCopies(state, 'nope'), 0);
+});
+
+/* ---------- Issue / return ---------- */
+
+test('issue sets a 14-day due date and reduces availability', () => {
+  const state = fresh();
+  const res = S.issueBook(state, 'b02', 'LIB-1001', '2026-12-01');
+  assert.equal(res.ok, true);
+  assert.equal(res.loan.due, '2026-12-15');
+  assert.equal(S.availableCopies(state, 'b02'), 1);
+});
+
+test('issue refuses a book with no copies left', () => {
+  const state = fresh();
+  /* b09 has 4 copies and 1 is already out (L-06); 3 more go out, then none left. */
+  S.issueBook(state, 'b09', 'LIB-1001', '2026-12-01');
+  S.issueBook(state, 'b09', 'LIB-1002', '2026-12-01');
+  const fourth = S.issueBook(state, 'b09', 'LIB-1003', '2026-12-01');
+  assert.equal(fourth.ok, true);
+  assert.equal(S.availableCopies(state, 'b09'), 0);
+  const fifth = S.issueBook(state, 'b09', 'LIB-1006', '2026-12-01');
+  assert.equal(fifth.ok, false);
+  assert.match(fifth.error, /All copies/);
+});
+
+test('issue refuses unknown books and members', () => {
+  const state = fresh();
+  assert.equal(S.issueBook(state, 'b99', 'LIB-1001', '2026-12-01').ok, false);
+  assert.equal(S.issueBook(state, 'b01', 'LIB-9999', '2026-12-01').ok, false);
+});
+
+test('a member may hold at most 3 books', () => {
+  const state = fresh();
+  /* LIB-1001 already has 1 out (L-01). Two more are fine, a third is not. */
+  assert.equal(S.issueBook(state, 'b02', 'LIB-1001', '2026-12-01').ok, true);
+  assert.equal(S.issueBook(state, 'b04', 'LIB-1001', '2026-12-01').ok, true);
+  const over = S.issueBook(state, 'b06', 'LIB-1001', '2026-12-01');
+  assert.equal(over.ok, false);
+  assert.match(over.error, /already has 3/);
+});
+
+test('return on time charges nothing; return late charges Rs 20 a day', () => {
+  const state = fresh();
+  const onTime = S.returnBook(state, 'L-01', '2026-12-05');
+  assert.equal(onTime.ok, true);
+  assert.equal(onTime.fine, 0);
+  assert.equal(S.availableCopies(state, 'b01'), 3);
+
+  const late = S.returnBook(state, 'L-04', '2026-12-01'); /* due 28 Nov */
+  assert.equal(late.ok, true);
+  assert.equal(late.fine, 60);
+  assert.equal(late.loan.finePaid, 60);
+});
+
+test('return refuses unknown loans and double returns', () => {
+  const state = fresh();
+  assert.equal(S.returnBook(state, 'L-99', '2026-12-01').ok, false);
+  assert.equal(S.returnBook(state, 'L-09', '2026-12-01').ok, false); /* already returned */
+  assert.equal(S.returnBook(state, 'L-01', '2026-12-01').ok, true);
+  assert.equal(S.returnBook(state, 'L-01', '2026-12-01').ok, false);
+});
+
+/* ---------- Lookups & search ---------- */
+
+test('book and member lookups return null for unknown ids', () => {
+  const state = fresh();
+  assert.equal(S.bookById(state.books, 'b14').title, 'Raja Gidh');
+  assert.equal(S.bookById(state.books, 'b99'), null);
+  assert.equal(S.memberById(state.members, 'LIB-1007').name, 'Hassan Raza');
+  assert.equal(S.memberById(state.members, 'LIB-9999'), null);
+});
+
+test('search finds by title, author and shelf', () => {
+  const state = fresh();
+  assert.equal(S.searchBooks(state.books, 'ghalib').length, 1);
+  assert.equal(S.searchBooks(state.books, 'hosseini').length, 2);
+  assert.equal(S.searchBooks(state.books, 'css').length, 4);
+  assert.equal(S.searchBooks(state.books, '').length, 24);
+  assert.equal(S.searchBooks(state.books, 'zzzz').length, 0);
+});
+
+/* ---------- Stats ---------- */
+
+test('library stats match the seed data on 1 Dec 2026', () => {
+  const state = fresh();
+  const st = S.libraryStats(state, AS_OF);
+  assert.deepEqual(st, {
+    titles: 24,
+    copies: 61,
+    onShelf: 53,
+    issued: 8,
+    overdue: 3,
+    members: 12,
+    finesCollected: 100, /* Rs 40 + Rs 60 from the two late returns */
+    finesOutstanding: 300 /* Rs 60 + Rs 140 + Rs 100 still out */
+  });
+});
+
+test('category stats add up to the library totals', () => {
+  const state = fresh();
+  const cats = S.categoryStats(state, AS_OF);
+  assert.equal(cats.length, 6);
+  assert.equal(cats.reduce((s, c) => s + c.titles, 0), 24);
+  assert.equal(cats.reduce((s, c) => s + c.copies, 0), 61);
+  assert.equal(cats.reduce((s, c) => s + c.onShelf, 0), 53);
+  assert.equal(cats.reduce((s, c) => s + c.issued, 0), 8);
+  const children = cats.find((c) => c.id === 'children');
+  assert.deepEqual(
+    { titles: children.titles, copies: children.copies, onShelf: children.onShelf },
+    { titles: 4, copies: 13, onShelf: 12 }
+  );
+});
+
+test('stats move correctly after an issue and a return', () => {
+  const state = fresh();
+  S.issueBook(state, 'b02', 'LIB-1012', '2026-12-01');
+  let st = S.libraryStats(state, AS_OF);
+  assert.equal(st.issued, 9);
+  assert.equal(st.onShelf, 52);
+  S.returnBook(state, 'L-05', '2026-12-01'); /* 7 days late, Rs 140 */
+  st = S.libraryStats(state, AS_OF);
+  assert.equal(st.issued, 8);
+  assert.equal(st.overdue, 2);
+  assert.equal(st.finesCollected, 240);
+  assert.equal(st.finesOutstanding, 160);
+});
+
+/* ---------- Add book / member ---------- */
+
+test('addBook and addMember grow the catalogue and the register', () => {
+  const state = fresh();
+  const book = S.addBook(state, 'The God of Small Things', 'Arundhati Roy', 'fiction', 2);
+  assert.equal(book.ok, true);
+  assert.equal(book.book.id, 'b25');
+  assert.equal(state.books.length, 25);
+  assert.equal(S.addBook(state, '', 'Someone', 'fiction', 1).ok, false);
+  assert.equal(S.addBook(state, 'X', 'Y', 'nope', 1).ok, false);
+
+  const member = S.addMember(state, 'Sara Malik', '0313-4567890');
+  assert.equal(member.ok, true);
+  assert.equal(member.member.id, 'LIB-1013');
+  assert.equal(state.members.length, 13);
+  assert.equal(S.addMember(state, '', '').ok, false);
+});
