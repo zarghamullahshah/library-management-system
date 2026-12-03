@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library app — Sahiwal Public Library</title>
+<meta name="description" content="The Sahiwal Public Library app: search the catalogue, issue and return books, and keep the members and fines straight.">
+<link rel="stylesheet" href="css/main.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">SP</span>
+      <span><b>Sahiwal Public Library</b><span>Library app</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#catalogue">Catalogue</a>
+      <a href="#loans">Loans out</a>
+      <a href="#members">Members</a>
+      <a class="btn btn-dark btn-sm" href="index.html">Back to the library</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding-top: 2rem;">
+  <div class="app-head">
+    <div>
+      <p class="eyebrow">Library app</p>
+      <h1 style="font-size: clamp(2rem, 4.5vw, 3rem);">Today at the desk</h1>
+      <p class="lede" id="kpi-sub">24 titles · 61 copies in the library</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="reset-data" type="button">Reset demo data</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kpi-shelf">53</b><span>books on the shelf</span></div>
+    <div class="kpi"><b id="kpi-issued">8</b><span>books out now</span></div>
+    <div class="kpi"><b id="kpi-overdue">3</b><span>overdue</span></div>
+    <div class="kpi"><b id="kpi-members">12</b><span>members</span></div>
+    <div class="kpi"><b id="kpi-fines">Rs 100</b><span>fines collected</span></div>
+    <div class="kpi"><b id="kpi-outstanding">Rs 300</b><span>fines outstanding</span></div>
+  </div>
+
+  <section class="panel" id="issue" style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.6rem;">Issue a book</h2>
+    <p class="muted">Three books per member, 14 days each. The due date is stamped automatically.</p>
+    <form id="issue-form">
+      <div class="form-row">
+        <div class="field">
+          <label for="issue-book">Book</label>
+          <select id="issue-book"></select>
+        </div>
+        <div class="field">
+          <label for="issue-member">Member</label>
+          <select id="issue-member"></select>
+        </div>
+      </div>
+      <button class="btn btn-accent" type="submit">Issue book</button>
+    </form>
+  </section>
+
+  <section id="catalogue" style="margin-bottom: 2.5rem;">
+    <h2 style="font-size: 1.6rem;">Catalogue</h2>
+    <div class="form-row" style="margin: 1rem 0;">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="search">Search by title, author or shelf</label>
+        <input id="search" type="search" placeholder="Try “Ghalib”, “CSS” or “Hosseini”" autocomplete="off">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="filter-cat">Shelf</label>
+        <select id="filter-cat">
+          <option value="">All shelves</option>
+          <option value="fiction">Fiction</option>
+          <option value="nonfiction">Non-fiction</option>
+          <option value="children">Children</option>
+          <option value="urdu">Urdu literature</option>
+          <option value="css">CSS exam prep</option>
+          <option value="islamic">Islamic studies</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap panel" style="padding: 0 16px;">
+      <table>
+        <thead><tr><th>Book</th><th>Shelf</th><th>Copies</th><th>Available</th><th>Status</th><th></th></tr></thead>
+        <tbody id="catalogue-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="loans" style="margin-bottom: 2.5rem;">
+    <h2 style="font-size: 1.6rem;">Books out</h2>
+    <p class="muted">Overdue books are charged Rs 20 a day. The fine is collected when the book comes back.</p>
+    <div class="table-wrap panel" style="padding: 0 16px;">
+      <table>
+        <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th></th></tr></thead>
+        <tbody id="loans-body"></tbody>
+      </table>
+    </div>
+    <h3 style="margin-top: 2rem;">Recent returns</h3>
+    <div class="table-wrap panel" style="padding: 0 16px;">
+      <table>
+        <thead><tr><th>Book</th><th>Member</th><th>Returned</th><th>Fine paid</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="members" style="margin-bottom: 2.5rem;">
+    <h2 style="font-size: 1.6rem;">Members</h2>
+    <div class="table-wrap panel" style="padding: 0 16px;">
+      <table>
+        <thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Joined</th><th>Books out</th><th>Status</th></tr></thead>
+        <tbody id="members-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid-2" style="margin-bottom: 2.5rem;">
+    <section class="panel">
+      <h2 style="font-size: 1.6rem;">Add a book</h2>
+      <form id="add-book-form">
+        <div class="field">
+          <label for="add-title">Title</label>
+          <input id="add-title" type="text" required>
+        </div>
+        <div class="field">
+          <label for="add-author">Author</label>
+          <input id="add-author" type="text" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="add-cat">Shelf</label>
+            <select id="add-cat"></select>
+          </div>
+          <div class="field">
+            <label for="add-copies">Copies</label>
+            <input id="add-copies" type="number" min="1" value="1">
+          </div>
+        </div>
+        <button class="btn btn-accent" type="submit">Add book</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2 style="font-size: 1.6rem;">Register a member</h2>
+      <form id="add-member-form">
+        <div class="field">
+          <label for="add-name">Full name</label>
+          <input id="add-name" type="text" required>
+        </div>
+        <div class="field">
+          <label for="add-phone">Phone</label>
+          <input id="add-phone" type="tel" placeholder="0300-1234567">
+        </div>
+        <p class="hint muted">The next member number is issued automatically (LIB-1013 onwards).</p>
+        <button class="btn btn-accent" type="submit">Register member</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h3>Sahiwal Public Library</h3>
+      <p>Near Civil Lines, Sahiwal, Punjab, Pakistan.<br>Mon–Sat 09:00–19:00 · Closed Sunday and public holidays.</p>
+    </div>
+    <div>
+      <h3>The rules</h3>
+      <p>Free membership · 3 books at a time<br>14 days per loan · Rs 20 a day late fine</p>
+    </div>
+    <div>
+      <p><a href="index.html">Back to the library</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
