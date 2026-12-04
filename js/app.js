@@ -16,10 +16,21 @@
     });
   }
 
+  /* Format a YYYY-MM-DD date from its parts, never through a Date
+     object: a UTC-midnight Date renders as the previous day in
+     timezones behind UTC. */
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fmtDate(iso) {
     if (!iso) return '—';
-    var d = new Date(S.parseISO(iso));
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    var p = String(iso).split('-');
+    return (+p[2]) + ' ' + MONTHS[(+p[1]) - 1] + ' ' + p[0];
+  }
+
+  /* Initials for the catalogue cover tile: first letters of the
+     first two words ("The Kite Runner" -> "TK"). */
+  function initials(title) {
+    var words = String(title || '').replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean);
+    return (words[0] ? words[0][0] : '?') + (words[1] ? words[1][0] : '');
   }
 
   function refresh() {
@@ -44,6 +55,12 @@
     $('kpi-sub').textContent = st.titles + ' titles · ' + st.copies + ' copies in the library';
   }
 
+  function icon(path) {
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+  }
+  var ICON_BOOK = 'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z';
+  var ICON_CHECK = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+
   /* ---------- Catalogue ---------- */
   function renderCatalogue() {
     var q = ($('search').value || '').trim();
@@ -61,10 +78,10 @@
       var pill = avail > 0
         ? '<span class="status ok">' + avail + ' of ' + b.copies + ' available</span>'
         : '<span class="status overdue">All out</span>';
-      return '<tr><td><b>' + esc(b.title) + '</b><br><span class="muted small">' + esc(b.author) + ' · ' + b.year + '</span></td>' +
+      return '<tr><td class="book-cell"><span class="cover-tile cat-' + b.category + '" aria-hidden="true">' + esc(initials(b.title)) + '</span><span><b>' + esc(b.title) + '</b><br><span class="muted small">' + esc(b.author) + ' · ' + b.year + '</span></span></td>' +
         '<td>' + esc(c ? c.name : b.category) + '</td>' +
         '<td>' + b.copies + '</td><td>' + avail + '</td><td>' + pill + '</td>' +
-        '<td><button class="mini-btn primary" data-issue="' + b.id + '"' + (avail <= 0 ? ' disabled' : '') + '>Issue</button></td></tr>';
+        '<td><button class="mini-btn primary" data-issue="' + b.id + '"' + (avail <= 0 ? ' disabled' : '') + '>' + icon(ICON_BOOK) + 'Issue</button></td></tr>';
     }).join('');
     body.querySelectorAll('[data-issue]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -90,12 +107,12 @@
         var over = S.isOverdue(l, today);
         var fine = S.fineForLoan(l, today);
         var status = over
-          ? '<span class="status overdue">' + S.daysOverdue(l, today) + ' days overdue · Rs ' + fine + '</span>'
+          ? '<span class="status overdue">' + S.plural(S.daysOverdue(l, today), 'day') + ' overdue · Rs ' + fine + '</span>'
           : '<span class="status ok">Due ' + fmtDate(l.due) + '</span>';
         return '<tr><td><b>' + esc(book ? book.title : l.bookId) + '</b></td>' +
           '<td>' + esc(member ? member.name : l.memberId) + '<br><span class="muted small">' + esc(l.memberId) + '</span></td>' +
           '<td>' + fmtDate(l.issued) + '</td><td>' + fmtDate(l.due) + '</td><td>' + status + '</td>' +
-          '<td><button class="mini-btn primary" data-return="' + l.id + '">Return</button></td></tr>';
+          '<td><button class="mini-btn primary" data-return="' + l.id + '">' + icon(ICON_CHECK) + 'Return</button></td></tr>';
       }).join('');
     }
     body.querySelectorAll('[data-return]').forEach(function (btn) {
@@ -198,9 +215,29 @@
   $('search').addEventListener('input', renderCatalogue);
   $('filter-cat').addEventListener('change', renderCatalogue);
 
-  $('reset-data').addEventListener('click', function () {
-    if (!window.confirm('Reset the library to the original seed data? Your changes will be lost.')) return;
-    state = S.resetState();
+  /* Reset: two-step inline confirm on the button itself. A native
+     window.confirm dialog is unanswerable in some browsers and
+     embedded views, which left the reset looking broken — the button
+     arms for 4 seconds and a second click runs the reset. After the
+     reset the state is re-read from storage, so what renders is
+     exactly what is persisted. */
+  var resetBtn = $('reset-data');
+  var resetArmed = null;
+  function disarmReset() {
+    if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; }
+    resetBtn.classList.remove('armed');
+    resetBtn.textContent = 'Reset demo data';
+  }
+  resetBtn.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetArmed = setTimeout(disarmReset, 4000);
+      resetBtn.classList.add('armed');
+      resetBtn.textContent = 'Click again to confirm reset';
+      return;
+    }
+    disarmReset();
+    S.resetState();
+    state = S.loadState();
     refresh();
     window.showToast('Demo data reset.');
   });

@@ -59,6 +59,9 @@ members, fines collected, fines outstanding — from the same seed
 data, so the two pages can never disagree. `categoryStats` does the
 same per shelf. As-of dates are plain `YYYY-MM-DD` strings compared
 in UTC, so the maths is identical in the browser and in Node tests.
+"Today" itself (`todayISO()`) is the reader's local calendar date,
+not the UTC date — in Pakistan the UTC date is still yesterday for
+the first five hours of the morning.
 
 ## Files
 
@@ -68,13 +71,17 @@ in UTC, so the maths is identical in the browser and in Node tests.
 - `app.html` + `js/app.js` — catalogue table, issue form, loans-out
   and returns tables, members table, add-book / add-member forms.
   Every render re-reads the store and re-saves to `localStorage`.
+  "Reset demo data" asks twice on the button itself (no native
+  confirm dialog) and re-reads the state from storage afterwards,
+  so a reset always restores the exact seed.
 - `js/common.js` — sticky nav, scroll progress, one-shot
   IntersectionObserver reveals, animated counters, toast.
 - `css/main.css` — one deep-green accent on warm paper; serif
   display type; motion is transform/opacity only and respects
   `prefers-reduced-motion`.
-- `test/logic.test.js` — 22 tests (`node --test`), covering dates,
-  fines, availability, issue/return, lookups, search and stats.
+- `test/logic.test.js` — 25 tests (`node --test`), covering dates
+  (including local-date stamping), fines, availability, issue/return,
+  lookups, search, stats, pluralisation and the reset round-trip.
 
 ## Conventions
 

@@ -7,6 +7,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const S = require('../js/store.js');
 
+/* In-memory localStorage so resetState/loadState can be tested in
+   Node; the store checks typeof localStorage at call time. */
+if (typeof localStorage === 'undefined') {
+  const _mem = {};
+  global.localStorage = {
+    getItem: (k) => (k in _mem ? _mem[k] : null),
+    setItem: (k, v) => { _mem[k] = String(v); },
+    removeItem: (k) => { delete _mem[k]; }
+  };
+}
+
 const AS_OF = '2026-12-01'; /* the day the seed data describes */
 
 function fresh() { return S.seedState(); }
@@ -224,6 +235,50 @@ test('stats move correctly after an issue and a return', () => {
   assert.equal(st.overdue, 2);
   assert.equal(st.finesCollected, 240);
   assert.equal(st.finesOutstanding, 160);
+});
+
+/* ---------- Local dates, pluralisation, reset ---------- */
+
+test('localISO uses the reader’s calendar date, not UTC', () => {
+  /* Built from local components, so true in any timezone. */
+  assert.equal(S.localISO(new Date(2026, 11, 4, 1, 30, 0)), '2026-12-04');
+  assert.equal(S.localISO(new Date(2026, 0, 1, 0, 5, 0)), '2026-01-01');
+  assert.equal(S.localISO(new Date(2026, 11, 31, 23, 59, 0)), '2026-12-31');
+  /* 01:00 in Pakistan is 20:00 UTC the day before — the old
+     toISOString() stamped the wrong day. Only asserted where the
+     machine actually runs on PKT. */
+  if (new Date().getTimezoneOffset() === -300) {
+    assert.equal(S.localISO(new Date(Date.UTC(2026, 11, 3, 20, 0, 0))), '2026-12-04');
+    assert.equal(new Date(Date.UTC(2026, 11, 3, 20, 0, 0)).toISOString().slice(0, 10), '2026-12-03');
+  }
+  /* todayISO agrees with the local calendar date. */
+  assert.equal(S.todayISO(), S.localISO(new Date()));
+});
+
+test('plural says "1 day" and "2 days"', () => {
+  assert.equal(S.plural(0, 'day'), '0 days');
+  assert.equal(S.plural(1, 'day'), '1 day');
+  assert.equal(S.plural(2, 'day'), '2 days');
+  assert.equal(S.plural(1, 'book'), '1 book');
+  assert.equal(S.plural(3, 'book'), '3 books');
+});
+
+test('reset restores the exact seed after issues, returns and adds', () => {
+  const state = fresh();
+  S.issueBook(state, 'b02', 'LIB-1012', '2026-12-04');
+  S.returnBook(state, 'L-01', '2026-12-04');
+  S.addBook(state, 'Test Title', 'Test Author', 'fiction', 1);
+  S.addMember(state, 'Test Person', '0300-0000000');
+  assert.equal(state.loans.filter((l) => l.returned).length, 4);
+  assert.equal(state.books.length, 25);
+  assert.equal(state.members.length, 13);
+  const reset = S.resetState();
+  assert.deepEqual(reset, S.seedState());
+  const reloaded = S.loadState();
+  assert.deepEqual(reloaded, S.seedState());
+  assert.equal(reloaded.loans.filter((l) => l.returned).length, 3);
+  assert.equal(reloaded.books.length, 24);
+  assert.equal(reloaded.members.length, 12);
 });
 
 /* ---------- Add book / member ---------- */

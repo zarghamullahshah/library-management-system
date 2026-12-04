@@ -113,12 +113,29 @@ function parseISO(iso) {
   return Date.UTC(+parts[0], +parts[1] - 1, +parts[2]);
 }
 
+/* The calendar date of a Date in the reader's own timezone. The old
+   code used toISOString() (UTC), which stamps the previous day for
+   the first five hours of the morning in Pakistan (UTC+5). Date
+   arithmetic below stays on UTC midnights — only "today" is local. */
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function localISO(d) {
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
 function fmtISO(date) {
   return date.toISOString().slice(0, 10);
 }
 
 function todayISO() {
-  return fmtISO(new Date());
+  return localISO(new Date());
+}
+
+/* "1 day" / "2 days" — the loans table used to print "1 days". */
+function plural(n, singular) {
+  return n + ' ' + singular + (n === 1 ? '' : 's');
 }
 
 function addDays(iso, days) {
@@ -315,6 +332,7 @@ var api = {
   booksInCategory: booksInCategory, totalCopies: totalCopies,
   searchBooks: searchBooks, memberById: memberById,
   parseISO: parseISO, fmtISO: fmtISO, todayISO: todayISO,
+  localISO: localISO, plural: plural,
   addDays: addDays, daysBetween: daysBetween, dueDateFor: dueDateFor,
   activeLoans: activeLoans, loansForBook: loansForBook,
   loansForMember: loansForMember, availableCopies: availableCopies,

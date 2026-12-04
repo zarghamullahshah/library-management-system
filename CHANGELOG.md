@@ -2,6 +2,30 @@
 
 All notable changes to Sahiwal Public Library's library-management-system.
 
+## [Unreleased]
+
+- Fixed "Reset demo data": it now asks twice on the button itself
+  (no native confirm dialog, which some browsers leave unanswerable)
+  and re-reads the state from storage after the reset, so a reset
+  restores the exact seed — verified by a new round-trip test.
+- Dates now use the reader's local calendar date (Asia/Karachi):
+  `todayISO()` no longer stamps the previous day during the first
+  five hours of the morning, when UTC is still yesterday. Date
+  arithmetic stays on UTC midnights, so the maths is unchanged.
+- Overdue lines now say "1 day overdue" instead of "1 days overdue".
+- Real logo: `assets/logo.svg` (open book) replaces the clipped "SP"
+  tile on both pages; the nav pill contrast is fixed (the generic
+  nav-link rule had outranked `.btn-dark`).
+- Icons throughout: inline-SVG `.ic` set on the nav, hero stats,
+  how-it-works steps, app KPIs, sections and buttons.
+- App nav now reaches every section (Issue, Catalogue, Loans out,
+  Members, Add a book, Register a member); the add-book and
+  register-member panels have anchor ids.
+- Catalogue rows now carry a stylised cover tile (coloured spine +
+  title initials, one colour per shelf).
+- Landing "On the shelves" availability no longer wraps mid-phrase.
+- 25 unit tests (`node --test test/logic.test.js`), all passing.
+
 ## 1.0.0 — 2026-12-01
 
 - First release: the full library system goes live.

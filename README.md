@@ -47,7 +47,7 @@ python3 -m http.server 8000
 node --test test/logic.test.js
 ```
 
-22 tests cover issue/return, due dates, fines, availability, lookups,
+25 tests cover issue/return, due dates, fines, availability, lookups,
 search and the library stats.
 
 ## Structure

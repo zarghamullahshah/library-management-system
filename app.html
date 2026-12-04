@@ -14,13 +14,16 @@
 <nav class="nav" id="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
-      <span class="brand-mark">SP</span>
+      <img class="brand-logo" src="assets/logo.svg" alt="Sahiwal Public Library logo">
       <span><b>Sahiwal Public Library</b><span>Library app</span></span>
     </a>
     <div class="nav-links">
-      <a href="#catalogue">Catalogue</a>
-      <a href="#loans">Loans out</a>
-      <a href="#members">Members</a>
+      <a href="#issue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>Issue</a>
+      <a href="#catalogue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Catalogue</a>
+      <a href="#loans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>Loans out</a>
+      <a href="#members"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h9v-2.5c0-.85.33-1.62.85-2.2C8.35 14.1 8.15 14 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Members</a>
+      <a href="#add-book"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add a book</a>
+      <a href="#add-member"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Register a member</a>
       <a class="btn btn-dark btn-sm" href="index.html">Back to the library</a>
     </div>
   </div>
@@ -37,16 +40,16 @@
   </div>
 
   <div class="kpis">
-    <div class="kpi"><b id="kpi-shelf">53</b><span>books on the shelf</span></div>
-    <div class="kpi"><b id="kpi-issued">8</b><span>books out now</span></div>
-    <div class="kpi"><b id="kpi-overdue">3</b><span>overdue</span></div>
-    <div class="kpi"><b id="kpi-members">12</b><span>members</span></div>
-    <div class="kpi"><b id="kpi-fines">Rs 100</b><span>fines collected</span></div>
-    <div class="kpi"><b id="kpi-outstanding">Rs 300</b><span>fines outstanding</span></div>
+    <div class="kpi"><b id="kpi-shelf">53</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>books on the shelf</span></div>
+    <div class="kpi"><b id="kpi-issued">8</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>books out now</span></div>
+    <div class="kpi"><b id="kpi-overdue">3</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>overdue</span></div>
+    <div class="kpi"><b id="kpi-members">12</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h9v-2.5c0-.85.33-1.62.85-2.2C8.35 14.1 8.15 14 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>members</span></div>
+    <div class="kpi"><b id="kpi-fines">Rs 100</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></svg>fines collected</span></div>
+    <div class="kpi"><b id="kpi-outstanding">Rs 300</b><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></svg>fines outstanding</span></div>
   </div>
 
   <section class="panel" id="issue" style="margin-bottom: 2rem;">
-    <h2 style="font-size: 1.6rem;">Issue a book</h2>
+    <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>Issue a book</h2>
     <p class="muted">Three books per member, 14 days each. The due date is stamped automatically.</p>
     <form id="issue-form">
       <div class="form-row">
@@ -59,12 +62,12 @@
           <select id="issue-member"></select>
         </div>
       </div>
-      <button class="btn btn-accent" type="submit">Issue book</button>
+      <button class="btn btn-accent" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>Issue book</button>
     </form>
   </section>
 
   <section id="catalogue" style="margin-bottom: 2.5rem;">
-    <h2 style="font-size: 1.6rem;">Catalogue</h2>
+    <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Catalogue</h2>
     <div class="form-row" style="margin: 1rem 0;">
       <div class="field" style="margin-bottom: 0;">
         <label for="search">Search by title, author or shelf</label>
@@ -92,7 +95,7 @@
   </section>
 
   <section id="loans" style="margin-bottom: 2.5rem;">
-    <h2 style="font-size: 1.6rem;">Books out</h2>
+    <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>Books out</h2>
     <p class="muted">Overdue books are charged Rs 20 a day. The fine is collected when the book comes back.</p>
     <div class="table-wrap panel" style="padding: 0 16px;">
       <table>
@@ -110,7 +113,7 @@
   </section>
 
   <section id="members" style="margin-bottom: 2.5rem;">
-    <h2 style="font-size: 1.6rem;">Members</h2>
+    <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h9v-2.5c0-.85.33-1.62.85-2.2C8.35 14.1 8.15 14 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Members</h2>
     <div class="table-wrap panel" style="padding: 0 16px;">
       <table>
         <thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Joined</th><th>Books out</th><th>Status</th></tr></thead>
@@ -120,8 +123,8 @@
   </section>
 
   <div class="grid-2" style="margin-bottom: 2.5rem;">
-    <section class="panel">
-      <h2 style="font-size: 1.6rem;">Add a book</h2>
+    <section class="panel" id="add-book">
+      <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add a book</h2>
       <form id="add-book-form">
         <div class="field">
           <label for="add-title">Title</label>
@@ -141,11 +144,11 @@
             <input id="add-copies" type="number" min="1" value="1">
           </div>
         </div>
-        <button class="btn btn-accent" type="submit">Add book</button>
+        <button class="btn btn-accent" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add book</button>
       </form>
     </section>
-    <section class="panel">
-      <h2 style="font-size: 1.6rem;">Register a member</h2>
+    <section class="panel" id="add-member">
+      <h2 style="font-size: 1.6rem;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Register a member</h2>
       <form id="add-member-form">
         <div class="field">
           <label for="add-name">Full name</label>
@@ -156,7 +159,7 @@
           <input id="add-phone" type="tel" placeholder="0300-1234567">
         </div>
         <p class="hint muted">The next member number is issued automatically (LIB-1013 onwards).</p>
-        <button class="btn btn-accent" type="submit">Register member</button>
+        <button class="btn btn-accent" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Register member</button>
       </form>
     </section>
   </div>

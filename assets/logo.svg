@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sahiwal Public Library logo">
+  <rect width="64" height="64" rx="14" fill="#143d22"/>
+  <g fill="none" stroke="#f2efe2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 21c-5-4.5-12-5.5-18-3.5v27c6-2 13-1 18 3.5 5-4.5 12-5.5 18-3.5v-27c-6-2-13-1-18 3.5z"/>
+    <path d="M32 21v27"/>
+  </g>
+</svg>
