@@ -21,10 +21,26 @@ All notable changes to Sahiwal Public Library's library-management-system.
 - App nav now reaches every section (Issue, Catalogue, Loans out,
   Members, Add a book, Register a member); the add-book and
   register-member panels have anchor ids.
-- Catalogue rows now carry a stylised cover tile (coloured spine +
-  title initials, one colour per shelf).
+- Catalogue rows now carry a real miniature book cover (pure CSS):
+  the shelf colour as the cloth, a darker spine edge, the title in
+  serif and the author underneath — one colour per shelf, from the
+  store (`coverFor`), so books added through the app get a cover too.
+  Replaces the old initials-only tile.
+- Overdue lines go through one helper now (`overdueStatus`): "1 day
+  overdue · Rs 20", "3 days overdue · Rs 60" — the landing page's
+  overdue line uses the same `plural` helper instead of its own
+  inline singular/plural.
+- DEFECT (found while exercising the forms): adding a book while a
+  search or shelf filter was active left the new book filtered out
+  of its own catalogue row. The add-book form now clears the search
+  and filter on success, so the book just added is visible at once.
+  Register a member had no such defect — the new member (LIB-1013
+  onwards) appears in the register and can borrow immediately.
+- 36 unit tests (`node --test test/logic.test.js test/app-flows.test.js`),
+  all passing — including a new DOM-stub suite that drives the real
+  Add-a-book and Register-a-member submit handlers end to end.
 - Landing "On the shelves" availability no longer wraps mid-phrase.
-- 25 unit tests (`node --test test/logic.test.js`), all passing.
+- 36 unit tests (`node --test test/logic.test.js test/app-flows.test.js`), all passing.
 
 ## 1.0.0 — 2026-12-01
 

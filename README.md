@@ -14,7 +14,8 @@ all in the browser, with no server and no dependencies.
 - **Library app** (`app.html`) — the desk tool:
   - Searchable catalogue of 24 titles (61 copies) across six shelves:
     Fiction, Non-fiction, Children, Urdu literature, CSS exam prep,
-    Islamic studies.
+    Islamic studies — every book shown with a miniature cover in its
+    shelf colour, title and author on the cover.
   - Issue a book to a member — 3 books per member, 14 days per loan,
     due date stamped automatically.
   - Return a book — late returns are charged **Rs 20 a day**, collected
@@ -44,11 +45,13 @@ python3 -m http.server 8000
 ## Test it
 
 ```sh
-node --test test/logic.test.js
+node --test test/logic.test.js test/app-flows.test.js
 ```
 
-25 tests cover issue/return, due dates, fines, availability, lookups,
-search and the library stats.
+36 tests cover issue/return, due dates, fines, availability, lookups,
+search, the library stats, book covers, overdue wording, and the
+Add-a-book / Register-a-member flows end to end (the second file
+drives the real form handlers against a small DOM stub).
 
 ## Structure
 
@@ -62,7 +65,8 @@ library-management-system/
 │   ├── common.js         # nav, scroll progress, reveals, counters
 │   ├── landing.js        # landing stats from the store
 │   └── app.js            # catalogue, issue/return, members UI
-├── test/logic.test.js    # node --test
+├── test/logic.test.js    # node --test test/logic.test.js
+├── test/app-flows.test.js # form flows against a DOM stub
 ├── docs/ARCHITECTURE.md
 ├── assets/               # local photos (Pexels, see CREDITS.md)
 ├── README.md

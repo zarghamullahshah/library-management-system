@@ -26,13 +26,6 @@
     return (+p[2]) + ' ' + MONTHS[(+p[1]) - 1] + ' ' + p[0];
   }
 
-  /* Initials for the catalogue cover tile: first letters of the
-     first two words ("The Kite Runner" -> "TK"). */
-  function initials(title) {
-    var words = String(title || '').replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean);
-    return (words[0] ? words[0][0] : '?') + (words[1] ? words[1][0] : '');
-  }
-
   function refresh() {
     S.saveState(state);
     today = S.todayISO();
@@ -75,10 +68,11 @@
     body.innerHTML = list.map(function (b) {
       var avail = S.availableCopies(state, b.id);
       var c = S.categoryById(b.category);
+      var cover = S.coverFor(b);
       var pill = avail > 0
         ? '<span class="status ok">' + avail + ' of ' + b.copies + ' available</span>'
         : '<span class="status overdue">All out</span>';
-      return '<tr><td class="book-cell"><span class="cover-tile cat-' + b.category + '" aria-hidden="true">' + esc(initials(b.title)) + '</span><span><b>' + esc(b.title) + '</b><br><span class="muted small">' + esc(b.author) + ' · ' + b.year + '</span></span></td>' +
+      return '<tr><td class="book-cell"><span class="book-cover" style="--cover:' + cover.color + ';--spine:' + cover.spine + '" aria-hidden="true"><span class="book-cover-title">' + esc(cover.title) + '</span><span class="book-cover-author">' + esc(cover.author) + '</span></span><span><b>' + esc(b.title) + '</b><br><span class="muted small">' + esc(b.author) + ' · ' + b.year + '</span></span></td>' +
         '<td>' + esc(c ? c.name : b.category) + '</td>' +
         '<td>' + b.copies + '</td><td>' + avail + '</td><td>' + pill + '</td>' +
         '<td><button class="mini-btn primary" data-issue="' + b.id + '"' + (avail <= 0 ? ' disabled' : '') + '>' + icon(ICON_BOOK) + 'Issue</button></td></tr>';
@@ -105,9 +99,9 @@
         var book = S.bookById(state.books, l.bookId);
         var member = S.memberById(state.members, l.memberId);
         var over = S.isOverdue(l, today);
-        var fine = S.fineForLoan(l, today);
+        var overdueText = S.overdueStatus(l, today);
         var status = over
-          ? '<span class="status overdue">' + S.plural(S.daysOverdue(l, today), 'day') + ' overdue · Rs ' + fine + '</span>'
+          ? '<span class="status overdue">' + overdueText + '</span>'
           : '<span class="status ok">Due ' + fmtDate(l.due) + '</span>';
         return '<tr><td><b>' + esc(book ? book.title : l.bookId) + '</b></td>' +
           '<td>' + esc(member ? member.name : l.memberId) + '<br><span class="muted small">' + esc(l.memberId) + '</span></td>' +
@@ -198,6 +192,11 @@
       $('add-title').value.trim(), $('add-author').value.trim(),
       $('add-cat').value, parseInt($('add-copies').value, 10));
     if (!res.ok) { window.showToast(res.error); return; }
+    /* Clear the search and shelf filter, so the book just added is
+       actually visible in the catalogue — with a search active it
+       would otherwise be filtered out of its own row. */
+    $('search').value = '';
+    $('filter-cat').value = '';
     refresh();
     e.target.reset();
     window.showToast('Added "' + res.book.title + '" to the catalogue.');

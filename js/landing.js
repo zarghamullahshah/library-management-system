@@ -26,7 +26,7 @@
   /* Overdue line under the hero stats. */
   var overdueEl = document.getElementById('overdue-line');
   if (overdueEl) {
-    overdueEl.textContent = stats.overdue + ' book' + (stats.overdue === 1 ? '' : 's') +
+    overdueEl.textContent = S.plural(stats.overdue, 'book') +
       ' overdue today · Rs ' + stats.finesOutstanding + ' in fines outstanding · Rs ' +
       stats.finesCollected + ' in fines collected so far';
   }

@@ -18,21 +18,43 @@ var STORAGE_KEY = 'sahiwal-library-v1';
 
 var CATEGORIES = [
   { id: 'fiction', name: 'Fiction', photo: 'assets/cat-fiction.jpg',
+    cover: '#6b3a2a', spine: '#4e2a1e',
     blurb: 'Novels that travel the world — from Kabul to London, one shelf over.' },
   { id: 'nonfiction', name: 'Non-fiction', photo: 'assets/cat-nonfiction.jpg',
+    cover: '#2e5a6b', spine: '#21414f',
     blurb: 'History, science and ideas: the books readers argue about at the desk.' },
   { id: 'children', name: 'Children', photo: 'assets/cat-children.jpg',
+    cover: '#b7791f', spine: '#8f5f18',
     blurb: 'Picture books and first novels for the youngest readers in Sahiwal.' },
   { id: 'urdu', name: 'Urdu literature', photo: 'assets/cat-urdu.jpg',
+    cover: '#5b3a6b', spine: '#452c52',
     blurb: 'The classics of Urdu adab — Ghalib, Ruswa, Bano Qudsia and more.' },
   { id: 'css', name: 'CSS exam prep', photo: 'assets/cat-css.jpg',
+    cover: '#1e5631', spine: '#153d22',
     blurb: 'Pakistan Affairs, Everyday Science and English for CSS aspirants.' },
   { id: 'islamic', name: 'Islamic studies', photo: 'assets/cat-islamic.jpg',
+    cover: '#2f6b4f', spine: '#234f3a',
     blurb: 'Seerah, tafseer and hadith for study at home and in the reading room.' }
 ];
 
 function categoryById(id) {
   return CATEGORIES.find(function (c) { return c.id === id; }) || null;
+}
+
+/* The data behind a book's cover: title, author and the shelf's
+   colours. The catalogue renders a real miniature cover from this
+   (pure CSS, no image files) — every book, seed or added, has one. */
+function coverFor(book) {
+  var c = book ? categoryById(book.category) : null;
+  if (!c) c = categoryById('css'); /* library green fallback */
+  return {
+    title: book ? book.title : '',
+    author: book ? book.author : '',
+    category: c.id,
+    categoryName: c.name,
+    color: c.cover,
+    spine: c.spine
+  };
 }
 
 /* ================= Books ================= */
@@ -205,6 +227,14 @@ function fineForLoan(loan, asOfISO) {
   return daysOverdue(loan, asOfISO) * FINE_PER_DAY;
 }
 
+/* The overdue line for the loans table, in one place so the grammar
+   is right everywhere: "1 day overdue · Rs 20", "3 days overdue ·
+   Rs 60". Null when the loan is not overdue. */
+function overdueStatus(loan, asOfISO) {
+  if (!isOverdue(loan, asOfISO)) return null;
+  return plural(daysOverdue(loan, asOfISO), 'day') + ' overdue · Rs ' + fineForLoan(loan, asOfISO);
+}
+
 /* Issue a book. Returns { ok: true, loan } or { ok: false, error }. */
 function issueBook(state, bookId, memberId, issueISO) {
   var book = bookById(state.books, bookId);
@@ -332,11 +362,12 @@ var api = {
   booksInCategory: booksInCategory, totalCopies: totalCopies,
   searchBooks: searchBooks, memberById: memberById,
   parseISO: parseISO, fmtISO: fmtISO, todayISO: todayISO,
-  localISO: localISO, plural: plural,
+  localISO: localISO, plural: plural, coverFor: coverFor,
   addDays: addDays, daysBetween: daysBetween, dueDateFor: dueDateFor,
   activeLoans: activeLoans, loansForBook: loansForBook,
   loansForMember: loansForMember, availableCopies: availableCopies,
   isOverdue: isOverdue, daysOverdue: daysOverdue, fineForLoan: fineForLoan,
+  overdueStatus: overdueStatus,
   issueBook: issueBook, returnBook: returnBook,
   addBook: addBook, addMember: addMember,
   libraryStats: libraryStats, categoryStats: categoryStats,

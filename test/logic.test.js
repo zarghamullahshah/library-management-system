@@ -283,18 +283,107 @@ test('reset restores the exact seed after issues, returns and adds', () => {
 
 /* ---------- Add book / member ---------- */
 
-test('addBook and addMember grow the catalogue and the register', () => {
-  const state = fresh();
-  const book = S.addBook(state, 'The God of Small Things', 'Arundhati Roy', 'fiction', 2);
-  assert.equal(book.ok, true);
-  assert.equal(book.book.id, 'b25');
-  assert.equal(state.books.length, 25);
-  assert.equal(S.addBook(state, '', 'Someone', 'fiction', 1).ok, false);
-  assert.equal(S.addBook(state, 'X', 'Y', 'nope', 1).ok, false);
+/* ---------- Book covers ---------- */
 
-  const member = S.addMember(state, 'Sara Malik', '0313-4567890');
-  assert.equal(member.ok, true);
-  assert.equal(member.member.id, 'LIB-1013');
-  assert.equal(state.members.length, 13);
+test('every book has cover data: title, author and a shelf colour', () => {
+  const state = fresh();
+  for (const b of state.books) {
+    const cover = S.coverFor(b);
+    assert.equal(cover.title, b.title);
+    assert.equal(cover.author, b.author);
+    assert.equal(cover.category, b.category);
+    assert.match(cover.color, /^#[0-9a-f]{6}$/, b.id);
+    assert.match(cover.spine, /^#[0-9a-f]{6}$/, b.id);
+    assert.notEqual(cover.color, cover.spine, b.id + ' spine must differ from the cloth');
+  }
+});
+
+test('each shelf has its own cover colour', () => {
+  const colours = S.CATEGORIES.map((c) => S.coverFor({ title: 'T', author: 'A', category: c.id }).color);
+  assert.equal(new Set(colours).size, 6);
+});
+
+test('coverFor works for a book added through the app, and falls back safely', () => {
+  const state = fresh();
+  const res = S.addBook(state, 'The God of Small Things', 'Arundhati Roy', 'fiction', 2);
+  const cover = S.coverFor(res.book);
+  assert.equal(cover.title, 'The God of Small Things');
+  assert.equal(cover.author, 'Arundhati Roy');
+  assert.equal(cover.category, 'fiction');
+  assert.equal(cover.color, S.coverFor({ title: '', author: '', category: 'fiction' }).color);
+  /* Unknown shelf: the library green, never a crash. */
+  const fallback = S.coverFor({ title: 'Mystery', author: 'Anon', category: 'nope' });
+  assert.equal(fallback.color, '#1e5631');
+});
+
+/* ---------- Overdue status line ---------- */
+
+test('overdueStatus says "1 day overdue · Rs 20" — the audit example', () => {
+  const state = fresh();
+  const l03 = state.loans.find((l) => l.id === 'L-03'); /* Pakistan Affairs MCQs, due 2 Dec */
+  assert.equal(S.overdueStatus(l03, '2026-12-03'), '1 day overdue · Rs 20');
+  assert.equal(S.overdueStatus(l03, '2026-12-02'), null); /* due day itself */
+  const l04 = state.loans.find((l) => l.id === 'L-04'); /* due 28 Nov */
+  assert.equal(S.overdueStatus(l04, '2026-12-01'), '3 days overdue · Rs 60');
+  const l01 = state.loans.find((l) => l.id === 'L-01'); /* due 8 Dec, not overdue */
+  assert.equal(S.overdueStatus(l01, '2026-12-01'), null);
+  const l09 = state.loans.find((l) => l.id === 'L-09'); /* already returned */
+  assert.equal(S.overdueStatus(l09, '2026-12-01'), null);
+});
+
+/* ---------- Add book / register member, end to end ---------- */
+
+test('addBook: the new book appears in the catalogue and the counts', () => {
+  const state = fresh();
+  const before = S.libraryStats(state, AS_OF);
+  const res = S.addBook(state, 'The God of Small Things', 'Arundhati Roy', 'fiction', 2);
+  assert.equal(res.ok, true);
+  assert.equal(res.book.id, 'b25');
+  assert.equal(res.book.year, new Date().getFullYear());
+  /* It is findable by search and by shelf, and it can be issued. */
+  assert.equal(S.searchBooks(state.books, 'small things').length, 1);
+  assert.equal(S.booksInCategory(state.books, 'fiction').length, 5);
+  assert.equal(S.availableCopies(state, 'b25'), 2);
+  const issued = S.issueBook(state, 'b25', 'LIB-1012', '2026-12-01');
+  assert.equal(issued.ok, true);
+  assert.equal(S.availableCopies(state, 'b25'), 1);
+  /* The dashboard counts move with it. */
+  const after = S.libraryStats(state, AS_OF);
+  assert.equal(after.titles, before.titles + 1);
+  assert.equal(after.copies, before.copies + 2);
+  assert.equal(after.onShelf, before.onShelf + 1);
+  assert.equal(after.issued, before.issued + 1);
+});
+
+test('addBook defaults to one copy and refuses bad input', () => {
+  const state = fresh();
+  assert.equal(S.addBook(state, 'One Copy', 'A. U. Thor', 'urdu', 0).book.copies, 1);
+  assert.equal(S.addBook(state, 'No Copies', 'A. U. Thor', 'urdu', NaN).book.copies, 1);
+  assert.equal(S.addBook(state, '', 'A. U. Thor', 'urdu', 1).ok, false);
+  assert.equal(S.addBook(state, 'Title', '', 'urdu', 1).ok, false);
+  assert.equal(S.addBook(state, 'Title', 'A. U. Thor', 'nope', 1).ok, false);
+});
+
+test('addMember: the new member appears in the register and the counts', () => {
+  const state = fresh();
+  const before = S.libraryStats(state, AS_OF);
+  const res = S.addMember(state, 'Sara Malik', '0313-4567890');
+  assert.equal(res.ok, true);
+  assert.equal(res.member.id, 'LIB-1013');
+  assert.equal(res.member.joined, S.todayISO()); /* local date, not UTC */
+  assert.equal(S.memberById(state.members, 'LIB-1013').name, 'Sara Malik');
+  assert.equal(S.memberById(state.members, 'LIB-1013').phone, '0313-4567890');
+  /* The new member can borrow straight away. */
+  const issued = S.issueBook(state, 'b02', 'LIB-1013', '2026-12-01');
+  assert.equal(issued.ok, true);
+  assert.equal(S.loansForMember(state.loans, 'LIB-1013').length, 1);
+  const after = S.libraryStats(state, AS_OF);
+  assert.equal(after.members, before.members + 1);
+  /* A second registration takes the next number. */
+  const omar = S.addMember(state, 'Omar Farooq', '');
+  assert.equal(omar.ok, true);
+  assert.equal(omar.member.id, 'LIB-1014');
+  assert.equal(omar.member.phone, '');
   assert.equal(S.addMember(state, '', '').ok, false);
 });
+
