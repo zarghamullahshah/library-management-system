@@ -301,6 +301,7 @@ function libraryStats(state, asOfISO) {
     issued: active.length,
     overdue: overdue.length,
     members: state.members.length,
+    borrowing: new Set(active.map(function (l) { return l.memberId; })).size,
     finesCollected: state.loans.reduce(function (s, l) { return s + (l.finePaid || 0); }, 0),
     finesOutstanding: overdue.reduce(function (s, l) { return s + fineForLoan(l, asOfISO); }, 0)
   };

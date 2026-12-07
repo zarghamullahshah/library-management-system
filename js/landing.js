@@ -20,7 +20,7 @@
   }
   setCount('stat-titles', stats.titles);
   setCount('stat-copies', stats.copies);
-  setCount('stat-members', stats.members);
+  setCount('stat-members', stats.borrowing); /* members with books out, not all members */
   setCount('stat-issued', stats.issued);
 
   /* Overdue line under the hero stats. */

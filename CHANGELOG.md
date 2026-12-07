@@ -4,6 +4,13 @@ All notable changes to Sahiwal Public Library's library-management-system.
 
 ## [Unreleased]
 
+- Hero numbers are honest now (2026-12-07): the landing claimed
+  "12 members borrowing" (the total membership — only 8 members
+  actually have books out) and the overdue line still read "3 books
+  overdue · Rs 300" from 1 Dec while the seed on 7 Dec gives 5
+  overdue / Rs 820. The stats now carry a distinct-borrowing count
+  the landing reads, and the fallbacks on the landing and in the app
+  match the seed. Pinned by a test that reads both pages.
 - Fixed "Reset demo data": it now asks twice on the button itself
   (no native confirm dialog, which some browsers leave unanswerable)
   and re-reads the state from storage after the reset, so a reset

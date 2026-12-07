@@ -5,6 +5,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const S = require('../js/store.js');
 
 /* In-memory localStorage so resetState/loadState can be tested in
@@ -21,6 +23,10 @@ if (typeof localStorage === 'undefined') {
 const AS_OF = '2026-12-01'; /* the day the seed data describes */
 
 function fresh() { return S.seedState(); }
+
+function repoFile(rel) {
+  return fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+}
 
 /* ---------- Dates ---------- */
 
@@ -203,9 +209,33 @@ test('library stats match the seed data on 1 Dec 2026', () => {
     issued: 8,
     overdue: 3,
     members: 12,
+    borrowing: 8, /* 8 active loans, 8 distinct members */
     finesCollected: 100, /* Rs 40 + Rs 60 from the two late returns */
     finesOutstanding: 300 /* Rs 60 + Rs 140 + Rs 100 still out */
   });
+});
+
+/* The hero once said "12 members borrowing" — the total membership,
+   not the members with books out — and the overdue line and app KPIs
+   still carried the 1 Dec figures (3 overdue / Rs 300) while the
+   seed on 7 Dec gives 5 overdue / Rs 820. The fallbacks now match
+   the seed, and the landing reads the borrowing count from the
+   store instead of the membership total. */
+test('hero borrowing count and fine fallbacks match the seed', () => {
+  const state = fresh();
+  const st = S.libraryStats(state, AS_OF);
+  assert.equal(st.borrowing, 8);
+  assert.equal(st.members, 12);
+  const html = repoFile('index.html');
+  assert.ok(html.includes('data-count="8">8<'), 'hero members-borrowing fallback is not 8');
+  assert.ok(html.includes('5 books overdue today · Rs 820 in fines outstanding · Rs 100 in fines collected so far'),
+    'overdue-line fallback is stale');
+  const app = repoFile('app.html');
+  assert.ok(app.includes('id="kpi-overdue">5<'), 'app overdue KPI fallback is not 5');
+  assert.ok(app.includes('id="kpi-outstanding">Rs 820<'), 'app outstanding-fines KPI fallback is not Rs 820');
+  const landing = repoFile('js/landing.js');
+  assert.ok(landing.includes("setCount('stat-members', stats.borrowing)"),
+    'landing still shows the membership total as borrowing');
 });
 
 test('category stats add up to the library totals', () => {
