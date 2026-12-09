@@ -417,3 +417,28 @@ test('addMember: the new member appears in the register and the counts', () => {
   assert.equal(S.addMember(state, '', '').ok, false);
 });
 
+
+/* The reading-room band reused the hero photo, so the same image
+   appeared twice on the landing; the footers had no phone or email. */
+test('no image repeats on the landing, footers carry contact details', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+  const srcs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+  const dupes = srcs.filter((s, i) => srcs.indexOf(s) !== i);
+  assert.deepEqual(dupes, [], 'an image appears twice on the landing: ' + dupes.join(', '));
+  assert.ok(html.includes('class="band-photo"'), 'photo band missing');
+  const band = html.slice(html.indexOf('class="band-photo"'), html.indexOf('</section>', html.indexOf('class="band-photo"')));
+  assert.ok(band.includes('assets/reading-room.jpg'), 'photo band does not use the reading-room photo');
+  assert.ok(html.includes('story-shelf'), 'Visit shelf missing');
+  ['The Kite Runner', 'Sapiens', 'Raja Gidh'].forEach((t) => {
+    assert.ok(html.includes(t), 'Visit shelf misses ' + t);
+  });
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  assert.ok(css.includes('.book-cover.lg'), 'large cover style missing');
+  ['index.html', 'app.html'].forEach((page) => {
+    const p = fs.readFileSync(__dirname + '/../' + page, 'utf8');
+    const footer = p.slice(p.indexOf('<footer'), p.indexOf('</footer>'));
+    assert.ok(footer.includes('href="tel:03215550145"'), page + ' footer has no tappable phone');
+    assert.ok(footer.includes('href="mailto:info@sahiwalpubliclibrary.pk"'), page + ' footer has no email');
+  });
+});

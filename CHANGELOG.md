@@ -4,6 +4,13 @@ All notable changes to Sahiwal Public Library's library-management-system.
 
 ## [Unreleased]
 
+- The reading-room band shows its own photo, and the footers carry
+  contact details (2026-12-09): the band reused the hero photo, so
+  the same image appeared twice on the landing. The band now uses
+  the reading-room photo, and the Visit section shows three large
+  CSS book covers instead of a second photo — no image repeats. Both
+  footers list a tappable phone (0321-5550145) and email.
+
 - Hero numbers are honest now (2026-12-07): the landing claimed
   "12 members borrowing" (the total membership — only 8 members
   actually have books out) and the overdue line still read "3 books
