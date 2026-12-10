@@ -4,6 +4,11 @@ All notable changes to Sahiwal Public Library's library-management-system.
 
 ## [Unreleased]
 
+- The app nav stays usable on a phone (2026-12-11): below 860px it
+  used to hide every plain link, so Issue, Catalogue, Loans,
+  Members, Add a book and Register a member were reachable only by
+  scrolling. The links now wrap onto a second row that scrolls
+  sideways, and the small buttons are 40px tall instead of ~28px.
 - The reading-room band shows its own photo, and the footers carry
   contact details (2026-12-09): the band reused the hero photo, so
   the same image appeared twice on the landing. The band now uses

@@ -442,3 +442,22 @@ test('no image repeats on the landing, footers carry contact details', () => {
     assert.ok(footer.includes('href="mailto:info@sahiwalpubliclibrary.pk"'), page + ' footer has no email');
   });
 });
+
+/* The app nav hid every plain link below 860px, so Issue, Catalogue,
+   Loans, Members, Add and Register were reachable only by scrolling;
+   and the small buttons were ~28px tall, too small to tap reliably. */
+test('app nav stays a scrollable anchor row on phones, small buttons are 40px', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  assert.ok(!css.includes('.nav-links a:not(.btn) { display: none; }'),
+    'nav links are still hidden on phones');
+  const mq = css.slice(css.indexOf('@media (max-width: 860px)'));
+  assert.ok(mq.includes('overflow-x: auto'), 'nav row does not scroll sideways on phones');
+  assert.ok(/\.mini-btn \{[^}]*min-height: 40px/.test(css), 'mini buttons are not 40px tall');
+  assert.ok(/\.nav-links a \{[^}]*min-height: 40px/s.test(mq), 'nav links are not 40px tall on phones');
+  const app = fs.readFileSync(__dirname + '/../app.html', 'utf8');
+  const nav = app.slice(app.indexOf('<nav'), app.indexOf('</nav>'));
+  ['#issue', '#catalogue', '#loans', '#members', '#add-book', '#add-member'].forEach((a) => {
+    assert.ok(nav.includes('href="' + a + '"'), 'app nav misses ' + a);
+  });
+});
